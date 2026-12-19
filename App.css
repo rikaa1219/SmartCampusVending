@@ -1,0 +1,303 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #081321;
+  color: #f4f7fb;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 30%, #142c40 0%, transparent 65%),
+    #081321;
+}
+
+.topbar {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #25364a;
+  background: rgba(8, 19, 33, 0.85);
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-right: 12px;
+  border-radius: 11px;
+  background: #8be5cf;
+  color: #081321;
+  font-weight: 800;
+}
+
+.brand {
+  font-family: 'Outfit', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.status,
+.available {
+  color: #8be5cf;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.hero {
+  padding: 65px 9% 48px;
+}
+
+.eyebrow {
+  color: #8be5cf;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -2px;
+}
+
+.hero h1 span {
+  color: #8be5cf;
+}
+
+.description {
+  margin-top: 18px;
+  color: #9caec0;
+  font-size: 15px;
+}
+
+.machine-section {
+  margin: 0 7% 65px;
+  padding: 28px;
+  border: 1px solid #263d50;
+  border-radius: 22px;
+  background: rgba(18, 35, 52, 0.85);
+}
+
+.machine-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.machine-heading h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 25px;
+}
+
+.machine-layout {
+  display: grid;
+  grid-template-columns: 1.7fr 0.8fr;
+  gap: 20px;
+}
+
+.machine-view {
+  min-width: 0;
+  height: 480px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at center, #263f54 0%, #14283a 55%, #101f30 100%);
+}
+
+.machine-view canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.hint {
+  position: absolute;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  color: #a8bdce;
+  font-size: 10px;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.selection-panel {
+  min-width: 0;
+  padding: 27px 22px;
+  border-radius: 16px;
+  background: #0b1b2b;
+  border: 1px solid #2a4053;
+}
+
+.selection-panel h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 24px;
+  margin-top: 20px;
+}
+
+.price {
+  color: #8be5cf;
+  font-size: 34px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.panel-description,
+.empty-selection p {
+  color: #9caec0;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 15px 0 25px;
+}
+
+.empty-selection {
+  text-align: center;
+  padding: 65px 5px;
+}
+
+.basket {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.empty-selection h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 19px;
+}
+
+.empty-selection p {
+  margin-top: 10px;
+}
+
+.pay-button,
+.success button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #8be5cf;
+  color: #081321;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pay-button:hover,
+.success button:hover {
+  background: #b2f5e5;
+  transform: translateY(-2px);
+}
+
+.cancel-button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  background: transparent;
+  border: 1px solid #3b5268;
+  color: #b6c4d1;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.success {
+  padding: 15px 0;
+  text-align: center;
+}
+
+.success-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #8be5cf;
+  color: #081321;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.success h3 {
+  margin-top: 15px;
+  font-family: 'Outfit', sans-serif;
+}
+
+.success p {
+  color: #9caec0;
+  font-size: 13px;
+  margin: 10px 0 20px;
+}
+
+.payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 30px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #14283a;
+}
+
+.payment-note p {
+  color: #9caec0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  color: #63798d;
+  font-size: 10px;
+  letter-spacing: 2px;
+  border-top: 1px solid #25364a;
+}
+
+@media (max-width: 850px) {
+  .machine-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .machine-view {
+    height: 400px;
+  }
+
+  .machine-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 500px) {
+  .hero {
+    padding: 45px 7%;
+  }
+
+  .machine-section {
+    margin: 0 4% 40px;
+    padding: 15px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+}
