@@ -1,12 +1,13 @@
 
-import { useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useRef, useState } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
 import {
   OrbitControls,
   RoundedBox,
   Text,
   Image as DreiImage,
 } from '@react-three/drei'
+import type { Group } from 'three'
 import './App.css'
 
 type Product = {
@@ -25,7 +26,7 @@ const foodProducts: Product[] = [
     price: 60,
     color: '#f4c66a',
     image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500',
-    position: [-0.9, 1.15, 0.75],
+    position: [-0.88, 1.15, 0.85],
   },
   {
     id: 2,
@@ -33,7 +34,7 @@ const foodProducts: Product[] = [
     price: 40,
     color: '#ef7954',
     image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500',
-    position: [0, 1.15, 0.75],
+    position: [0, 1.15, 0.85],
   },
   {
     id: 3,
@@ -41,7 +42,7 @@ const foodProducts: Product[] = [
     price: 50,
     color: '#83bd72',
     image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500',
-    position: [0.9, 1.15, 0.75],
+    position: [0.88, 1.15, 0.85],
   },
   {
     id: 4,
@@ -49,7 +50,7 @@ const foodProducts: Product[] = [
     price: 30,
     color: '#c99b70',
     image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500',
-    position: [-0.9, -0.05, 0.75],
+    position: [-0.88, -0.12, 0.85],
   },
   {
     id: 5,
@@ -57,7 +58,7 @@ const foodProducts: Product[] = [
     price: 20,
     color: '#70bce9',
     image: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=500',
-    position: [0, -0.05, 0.75],
+    position: [0, -0.12, 0.85],
   },
   {
     id: 6,
@@ -65,7 +66,7 @@ const foodProducts: Product[] = [
     price: 45,
     color: '#e98ba7',
     image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=500',
-    position: [0.9, -0.05, 0.75],
+    position: [0.88, -0.12, 0.85],
   },
 ]
 
@@ -76,7 +77,7 @@ const hygieneProducts: Product[] = [
     price: 35,
     color: '#e9a5c5',
     image: 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=500',
-    position: [-0.9, 1.15, 0.75],
+    position: [-0.88, 1.15, 0.85],
   },
   {
     id: 2,
@@ -84,7 +85,7 @@ const hygieneProducts: Product[] = [
     price: 80,
     color: '#e56b6f',
     image: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=500',
-    position: [0, 1.15, 0.75],
+    position: [0, 1.15, 0.85],
   },
   {
     id: 3,
@@ -92,7 +93,7 @@ const hygieneProducts: Product[] = [
     price: 25,
     color: '#d7b68a',
     image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500',
-    position: [0.9, 1.15, 0.75],
+    position: [0.88, 1.15, 0.85],
   },
   {
     id: 4,
@@ -100,7 +101,7 @@ const hygieneProducts: Product[] = [
     price: 30,
     color: '#8fc9bc',
     image: 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=500',
-    position: [-0.9, -0.05, 0.75],
+    position: [-0.88, -0.12, 0.85],
   },
   {
     id: 5,
@@ -108,7 +109,7 @@ const hygieneProducts: Product[] = [
     price: 40,
     color: '#70bce9',
     image: 'https://images.unsplash.com/photo-1584483766114-2cea6facdf57?w=500',
-    position: [0, -0.05, 0.75],
+    position: [0, -0.12, 0.85],
   },
   {
     id: 6,
@@ -116,135 +117,292 @@ const hygieneProducts: Product[] = [
     price: 20,
     color: '#a5b8dc',
     image: 'https://images.unsplash.com/photo-1584634731339-252c581abfc5?w=500',
-    position: [0.9, -0.05, 0.75],
+    position: [0.88, -0.12, 0.85],
   },
 ]
+
+/* Animates the selected product image towards the collection tray. */
+function ProductSlot({
+  product,
+  onSelect,
+  isDispensing,
+  isDispensed,
+  onComplete,
+}: {
+  product: Product
+  onSelect: (id: number) => void
+  isDispensing: boolean
+  isDispensed: boolean
+  onComplete: () => void
+}) {
+  const imageRef = useRef<Group>(null)
+  const elapsed = useRef(0)
+  const completed = useRef(false)
+
+  useFrame((_, delta) => {
+    if (!imageRef.current) return
+
+    if (isDispensing && !completed.current) {
+      elapsed.current += delta
+
+      const duration = 1.5
+      const progress = Math.min(elapsed.current / duration, 1)
+
+      // Smooth ease-out movement
+      const eased = 1 - Math.pow(1 - progress, 3)
+
+      // Move the product down towards the collection tray
+      const targetY = -2.0 - product.position[1]
+
+      imageRef.current.position.y =
+        0.16 + (targetY - 0.16) * eased
+
+      // Bring it slightly forward while dispensing
+      imageRef.current.position.z =
+        0.045 + 0.12 * eased
+
+      if (progress >= 1) {
+        completed.current = true
+        onComplete()
+      }
+    }
+  })
+
+  return (
+    <group
+      position={product.position}
+      onClick={(event) => {
+        event.stopPropagation()
+        if (!isDispensed) onSelect(product.id)
+      }}
+    >
+      {/* Product backing */}
+      <RoundedBox args={[0.79, 0.99, 0.07]} radius={0.045}>
+        <meshStandardMaterial color="#f8faf7" roughness={0.45} />
+      </RoundedBox>
+
+      {/* Product image: this is the part that moves */}
+      {!isDispensed && (
+        <group ref={imageRef} position={[0, 0.16, 0.045]}>
+          <DreiImage
+            url={product.image}
+            scale={[0.69, 0.55]}
+          />
+        </group>
+      )}
+
+      {/* Product name */}
+      <Text
+        position={[0, -0.27, 0.055]}
+        fontSize={0.073}
+        color="#19372c"
+        anchorX="center"
+        anchorY="middle"
+        maxWidth={0.73}
+        textAlign="center"
+      >
+        {product.name}
+      </Text>
+
+      {/* Product price */}
+      <Text
+        position={[0, -0.405, 0.055]}
+        fontSize={0.09}
+        color="#16865c"
+        anchorX="center"
+        anchorY="middle"
+      >
+        {`₹${product.price}`}
+      </Text>
+    </group>
+  )
+}
 
 function Machine({
   onSelect,
   products,
+  dispensingId,
+  dispensedId,
+  onDispenseComplete,
 }: {
   onSelect: (id: number) => void
   products: Product[]
+  dispensingId: number | null
+  dispensedId: number | null
+  onDispenseComplete: () => void
 }) {
   return (
     <group>
-      {/* Main vending machine body */}
-      <RoundedBox args={[3.7, 5.3, 1.3]} radius={0.12}>
+      {/* Main metallic vending machine body */}
+      <RoundedBox args={[4.1, 5.3, 1.35]} radius={0.13} smoothness={5}>
         <meshStandardMaterial
-          color="#172a42"
+          color="#29483d"
+          metalness={0.65}
+          roughness={0.28}
+        />
+      </RoundedBox>
+
+      {/* Front display frame */}
+      <RoundedBox
+        args={[3.05, 3.95, 0.12]}
+        radius={0.07}
+        position={[-0.35, 0.35, 0.7]}
+      >
+        <meshStandardMaterial
+          color="#10251e"
+          metalness={0.5}
+          roughness={0.25}
+        />
+      </RoundedBox>
+
+      {/* Glass display */}
+      <mesh position={[-0.35, 0.35, 0.78]}>
+        <boxGeometry args={[2.92, 3.82, 0.035]} />
+        <meshPhysicalMaterial
+          color="#d9f5e8"
+          transparent
+          opacity={0.10}
+          roughness={0.08}
+          metalness={0.1}
+          transmission={0.25}
+        />
+      </mesh>
+
+      {/* Shelf LED strips */}
+      {[0.57, -0.7].map((y) => (
+        <mesh key={`led-${y}`} position={[-0.35, y + 0.05, 0.82]}>
+          <boxGeometry args={[2.85, 0.025, 0.035]} />
+          <meshBasicMaterial color="#b9f4d3" />
+        </mesh>
+      ))}
+
+      {/* Metal shelves */}
+      {[0.5, -0.75].map((y) => (
+        <RoundedBox
+          key={y}
+          args={[2.9, 0.075, 0.3]}
+          radius={0.025}
+          position={[-0.35, y, 0.78]}
+        >
+          <meshStandardMaterial
+            color="#c2d3c9"
+            metalness={0.85}
+            roughness={0.22}
+          />
+        </RoundedBox>
+      ))}
+
+      {/* Product display slots */}
+      {products.map((product) => (
+        <ProductSlot
+          key={product.id}
+          product={product}
+          onSelect={onSelect}
+          isDispensing={dispensingId === product.id}
+          isDispensed={dispensedId === product.id}
+          onComplete={onDispenseComplete}
+        />
+      ))}
+
+      {/* Payment and selection panel */}
+      <RoundedBox
+        args={[0.65, 2.7, 0.15]}
+        radius={0.06}
+        position={[1.48, 0.35, 0.77]}
+      >
+        <meshStandardMaterial
+          color="#172d26"
           metalness={0.5}
           roughness={0.3}
         />
       </RoundedBox>
 
-      {/* Glass front */}
-      <mesh position={[0, 0.35, 0.67]}>
-        <boxGeometry args={[2.9, 3.75, 0.05]} />
-        <meshPhysicalMaterial
-          color="#9bd9ed"
-          transparent
-          opacity={0.12}
-          roughness={0.1}
-        />
+      {/* Digital display */}
+      <mesh position={[1.48, 1.15, 0.87]}>
+        <boxGeometry args={[0.48, 0.4, 0.04]} />
+        <meshBasicMaterial color="#9ee8bd" />
       </mesh>
 
-      {/* Metal shelves */}
-      {[0.55, -0.65].map((y) => (
-        <mesh key={y} position={[0, y, 0.53]}>
-          <boxGeometry args={[2.9, 0.07, 0.2]} />
+      <Text
+        position={[1.48, 1.15, 0.9]}
+        fontSize={0.09}
+        color="#123b2b"
+        anchorX="center"
+      >
+        READY
+      </Text>
+
+      <Text
+        position={[1.48, 0.65, 0.88]}
+        fontSize={0.12}
+        color="#d9f7e7"
+        anchorX="center"
+      >
+        SELECT
+      </Text>
+
+      {/* Selection buttons */}
+      {[-0.3, -0.55, -0.8].map((y, i) => (
+        <mesh key={i} position={[1.48, y, 0.88]}>
+          <cylinderGeometry args={[0.055, 0.055, 0.035, 24]} />
           <meshStandardMaterial
-            color="#b7c6d2"
-            metalness={0.8}
-            roughness={0.25}
+            color={i === 0 ? '#8be5b5' : '#d3ded7'}
+            metalness={0.5}
           />
         </mesh>
       ))}
 
-      {/* Real product photographs and labels */}
-      {products.map((product) => (
-        <group
-          key={product.id}
-          position={[product.position[0], product.position[1], 0.85]}
-          onClick={(event) => {
-            event.stopPropagation()
-            onSelect(product.id)
-          }}
-        >
-          {/* White product display backing */}
-          <RoundedBox
-            args={[0.78, 0.95, 0.08]}
-            radius={0.05}
-            position={[0, 0, 0]}
-          >
-            <meshStandardMaterial
-              color="#f4f6f8"
-              roughness={0.4}
-            />
-          </RoundedBox>
-
-          {/* Product image */}
-          <DreiImage
-            url={product.image}
-            position={[0, 0.13, 0.055]}
-            scale={[0.68, 0.55]}
-            transparent
-          />
-
-          {/* Product number and name */}
-          <Text
-            position={[0, -0.27, 0.07]}
-            fontSize={0.075}
-            color="#172a42"
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={0.75}
-            textAlign="center"
-          >
-            {`0${product.id} ${product.name}`}
-          </Text>
-
-          {/* Product price */}
-          <Text
-            position={[0, -0.39, 0.07]}
-            fontSize={0.09}
-            color="#168b69"
-            anchorX="center"
-            anchorY="middle"
-          >
-            {`₹${product.price}`}
-          </Text>
-        </group>
-      ))}
+      <Text
+        position={[1.48, -1.08, 0.88]}
+        fontSize={0.09}
+        color="#9ee8bd"
+        anchorX="center"
+      >
+        TAP TO PAY
+      </Text>
 
       {/* Collection tray */}
-      <mesh position={[0, -2.05, 0.73]}>
-        <boxGeometry args={[2.8, 0.55, 0.18]} />
-        <meshStandardMaterial color="#071525" />
-      </mesh>
+      <RoundedBox
+        args={[3.05, 0.55, 0.22]}
+        radius={0.05}
+        position={[-0.35, -2.12, 0.79]}
+      >
+        <meshStandardMaterial
+          color="#12271f"
+          metalness={0.65}
+          roughness={0.3}
+        />
+      </RoundedBox>
 
       <Text
-        position={[0, -2.05, 0.84]}
-        fontSize={0.16}
-        color="#8be5cf"
+        position={[-0.35, -2.12, 0.91]}
+        fontSize={0.15}
+        color="#a9edc6"
         anchorX="center"
       >
         COLLECTION TRAY
       </Text>
 
-      {/* Payment panel */}
-      <mesh position={[2.1, 0.2, 0.45]}>
-        <boxGeometry args={[0.35, 2.7, 0.35]} />
-        <meshStandardMaterial color="#294b68" />
-      </mesh>
-
+      {/* Machine branding */}
       <Text
-        position={[2.1, 1.4, 0.65]}
-        fontSize={0.13}
-        color="white"
+        position={[-0.35, 2.42, 0.7]}
+        fontSize={0.22}
+        color="#d7f5e3"
+        anchorX="center"
       >
-        PAY
+        SMART CAMPUS
       </Text>
+
+      {/* Bottom ventilation detail */}
+      {Array.from({ length: 7 }).map((_, i) => (
+        <mesh
+          key={i}
+          position={[-1.15 + i * 0.25, -2.55, 0.7]}
+        >
+          <boxGeometry args={[0.13, 0.025, 0.025]} />
+          <meshStandardMaterial color="#91a99b" />
+        </mesh>
+      ))}
     </group>
   )
 }
@@ -255,6 +413,8 @@ export default function App() {
     'home' | 'food' | 'hygiene'
   >('home')
   const [paid, setPaid] = useState(false)
+  const [dispensing, setDispensing] = useState(false)
+  const [dispensedId, setDispensedId] = useState<number | null>(null)
 
   const activeProducts =
     machineType === 'hygiene' ? hygieneProducts : foodProducts
@@ -266,6 +426,8 @@ export default function App() {
   function reset() {
     setSelected(null)
     setPaid(false)
+    setDispensing(false)
+    setDispensedId(null)
   }
 
   function chooseMachine(type: 'food' | 'hygiene') {
@@ -273,11 +435,16 @@ export default function App() {
     setMachineType(type)
   }
 
+  function completeDispensing() {
+    setDispensedId(selected)
+    setDispensing(false)
+  }
+
   if (machineType === 'home') {
     return (
       <main className="app">
         <header className="topbar">
-          <div>
+          <div className="brand-area">
             <span className="logo">SC</span>
             <span className="brand">SmartCampus</span>
           </div>
@@ -285,56 +452,72 @@ export default function App() {
         </header>
 
         <section className="hero">
-          <p className="eyebrow">SMART CAMPUS VENDING</p>
+          <p className="eyebrow">SMART CAMPUS VENDING SYSTEM</p>
           <h1>
-            What would you like <span>today?</span>
+            Smart access.
+            <br />
+            <span>Everyday essentials.</span>
           </h1>
           <p className="description">
-            Choose a vending station to explore available products.
+            Choose a smart vending station to explore its products.
           </p>
         </section>
 
         <section className="machine-section">
-          <div className="machine-layout">
-            <div className="selection-panel">
+          <div className="station-intro">
+            <div>
+              <p className="eyebrow">SELECT YOUR STATION</p>
+              <h2>Choose a vending machine</h2>
+            </div>
+            <span className="available">2 STATIONS ONLINE</span>
+          </div>
+
+          <div className="machine-layout home-layout">
+            <div className="selection-panel station-card">
               <p className="eyebrow">MACHINE 01</p>
               <h2>Healthy Food Station</h2>
               <p className="panel-description">
                 Fresh sandwiches, fruits, juices and healthy snacks.
               </p>
 
-              <img
-                className="station-image"
-                src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=700"
-                alt="Fresh fruits and healthy food"
-              />
+              <div className="station-image-wrap">
+                <img
+                  className="station-image"
+                  src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=800"
+                  alt="Fresh fruits and healthy food"
+                />
+                <span className="image-label">FRESH FOOD • 6 PRODUCTS</span>
+              </div>
 
               <button
                 className="pay-button"
                 onClick={() => chooseMachine('food')}
               >
-                Explore Healthy Food →
+                Open Food Vending Machine →
               </button>
             </div>
 
-            <div className="selection-panel">
+            <div className="selection-panel station-card">
               <p className="eyebrow">MACHINE 02</p>
               <h2>Hygiene Essentials Station</h2>
               <p className="panel-description">
-                Sanitary pads, bandages, first-aid kits and antiseptic wipes.
+                Sanitary pads, bandages, first-aid kits and personal care items.
               </p>
 
-              <img
-                className="station-image"
-                src="https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=700"
-                alt="First aid and hygiene supplies"
-              />
+              <div className="station-image-wrap">
+                <img
+                  className="station-image"
+                  src="https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=800"
+                  alt="First aid and hygiene supplies"
+                />
+                <span className="image-label">PERSONAL CARE • 6 PRODUCTS</span>
+              </div>
 
               <button
                 className="pay-button"
                 onClick={() => chooseMachine('hygiene')}
               >
-                Explore Hygiene Essentials →
+                Open Hygiene Vending Machine →
               </button>
             </div>
           </div>
@@ -350,14 +533,14 @@ export default function App() {
   return (
     <main className="app">
       <header className="topbar">
-        <div>
+        <div className="brand-area">
           <span className="logo">SC</span>
           <span className="brand">SmartCampus</span>
         </div>
         <span className="status">● SYSTEM ONLINE</span>
       </header>
 
-      <section className="hero">
+      <section className="hero machine-hero">
         <p className="eyebrow">
           SMART CAMPUS •{' '}
           {machineType === 'food' ? 'HEALTHY LIVING' : 'PERSONAL CARE'}
@@ -414,23 +597,45 @@ export default function App() {
 
         <div className="machine-layout">
           <div className="machine-view">
-            <Canvas camera={{ position: [5, 3.5, 8], fov: 38 }}>
-              <ambientLight intensity={1.4} />
-              <directionalLight position={[5, 8, 5]} intensity={2} />
-              <pointLight position={[-4, 3, 4]} intensity={1} />
+            <Canvas
+              camera={{ position: [5, 3.2, 9], fov: 37 }}
+              dpr={[1, 2]}
+            >
+              <color attach="background" args={['#e7eee5']} />
+
+              <ambientLight intensity={1.5} />
+              <directionalLight position={[5, 8, 5]} intensity={2.2} />
+              <pointLight
+                position={[-3, 3, 4]}
+                intensity={1.5}
+                color="#d4ffdf"
+              />
+              <pointLight
+                position={[3, -1, 4]}
+                intensity={0.8}
+                color="#ffffff"
+              />
 
               <Machine
                 products={activeProducts}
                 onSelect={(id) => {
+                  if (dispensing) return
                   setSelected(id)
                   setPaid(false)
+                  setDispensedId(null)
                 }}
+                dispensingId={dispensing ? selected : null}
+                dispensedId={dispensedId}
+                onDispenseComplete={completeDispensing}
               />
 
               <OrbitControls
                 enablePan={false}
-                minDistance={6}
+                minDistance={7}
                 maxDistance={12}
+                minPolarAngle={Math.PI / 3.5}
+                maxPolarAngle={Math.PI / 1.8}
+                target={[0, 0, 0]}
               />
             </Canvas>
 
@@ -439,7 +644,7 @@ export default function App() {
             </p>
           </div>
 
-          <aside className="selection-panel">
+          <aside className="selection-panel purchase-panel">
             <p className="eyebrow">YOUR SELECTION</p>
 
             {product ? (
@@ -453,11 +658,17 @@ export default function App() {
                 <h2>{product.name}</h2>
                 <p className="price">₹{product.price}</p>
 
-                {paid ? (
+                {dispensing ? (
+                  <div className="success">
+                    <span className="success-icon">↓</span>
+                    <h3>Dispensing product...</h3>
+                    <p>Please wait while your product moves to the collection tray.</p>
+                  </div>
+                ) : paid && dispensedId === selected ? (
                   <div className="success">
                     <span className="success-icon">✓</span>
-                    <h3>Payment successful!</h3>
-                    <p>Your product is ready for collection.</p>
+                    <h3>Product dispensed successfully!</h3>
+                    <p>Your product is ready in the collection tray.</p>
                     <button onClick={reset}>
                       Buy another product
                     </button>
@@ -470,7 +681,10 @@ export default function App() {
 
                     <button
                       className="pay-button"
-                      onClick={() => setPaid(true)}
+                      onClick={() => {
+                        setPaid(true)
+                        setDispensing(true)
+                      }}
                     >
                       Pay ₹{product.price}
                     </button>
@@ -507,5 +721,4 @@ export default function App() {
       </footer>
     </main>
   )
-  
 }
